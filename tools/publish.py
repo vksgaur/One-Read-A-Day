@@ -236,11 +236,11 @@ def main():
         src = re.sub(r'<nav class="pager"[^>]*>.*?</nav>', lambda m: new_nav, nxt["src"], count=1, flags=re.S)
         open(os.path.join(ROOT, nxt["file"]), "w", encoding="utf-8").write(src)
 
-    rebuild_index()
+    rebuild_index(fresh=fname)
     print("Published %s (%s, %d words, %d min): %s" % (fname, cat, words, mins, title))
 
 
-def rebuild_index():
+def rebuild_index(fresh=None):
     path = os.path.join(ROOT, "index.html")
     s = open(path, encoding="utf-8").read()
     files = sorted(map(os.path.basename, glob.glob(os.path.join(ROOT, "20??-??-??.html"))), reverse=True)
@@ -249,6 +249,7 @@ def rebuild_index():
     old = {}
     for m in re.finditer(r'<li class="card .*?</li>', s, re.S):
         old[re.search(r'href="([^"]+)"', m.group(0)).group(1)] = m.group(0)
+    old.pop(fresh, None)  # a republished page gets a new card
     tm = re.search(r'<a class="today" href="([^"]+)">.*?<h2>(.*?)</h2><p>(.*?)</p>', s, re.S)
     old_today_ex = {tm.group(1): tm.group(3)} if tm else {}
 
