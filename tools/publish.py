@@ -115,7 +115,10 @@ def parse_source(path):
     for line in m.group(1).split("\n"):
         if ":" in line:
             k, v = line.split(":", 1)
-            meta[k.strip().lower()] = v.strip().strip('"').strip("'")
+            v = v.strip()
+            if len(v) >= 2 and v[0] == v[-1] and v[0] in "\"'":
+                v = v[1:-1]
+            meta[k.strip().lower()] = v
     body = m.group(2).strip()
     body = re.sub(r"\A#\s+[^\n]*\n+", "", body)  # drop a leading H1 that repeats the title
     for k in ("title", "date", "category"):
