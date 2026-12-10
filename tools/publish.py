@@ -15,7 +15,7 @@ The Markdown file starts with a small header block:
 category is one of: History, Economics, Books, Ideas, Society.
 
 Supported Markdown: ## and ### headings, paragraphs, - bullet lists,
-1. numbered lists, > blockquotes, **bold**, *italic*, [text](url).
+1. numbered lists, > blockquotes, | pipe | tables |, **bold**, *italic*, [text](url).
 End the article with a "## Sources" section.
 
 The script writes YYYY-MM-DD.html, links it to the previous page, makes it
@@ -92,6 +92,12 @@ def md_to_html(md):
                 else:
                     items[-1] += " " + l.strip()
             out.append("<ol>\n" + "\n".join("<li>%s</li>" % inline(i) for i in items) + "\n</ol>")
+        elif len(lines) >= 2 and all(l.strip().startswith("|") for l in lines) and re.match(r"^\|?\s*:?-{3,}", lines[1].strip()):
+            def cells(l):
+                return [c.strip() for c in l.strip().strip("|").split("|")]
+            head = "".join("<th>%s</th>" % inline(c) for c in cells(lines[0]))
+            body = "".join("<tr>%s</tr>" % "".join("<td>%s</td>" % inline(c) for c in cells(l)) for l in lines[2:])
+            out.append('<table><thead><tr>%s</tr></thead><tbody>%s</tbody></table>' % (head, body))
         elif all(l.startswith(">") for l in lines):
             txt = " ".join(l.lstrip(">").strip() for l in lines)
             out.append("<blockquote><p>%s</p></blockquote>" % inline(txt))
